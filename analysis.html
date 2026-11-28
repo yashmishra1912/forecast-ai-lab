@@ -3,117 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Forecast AI Lab — Results</title>
+  <title>Forecast AI Lab — Live results</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231d4ed8'/%3E%3Cpath d='M7 21l5-5 4 3 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2.0.2">
-  <style>
-    .viz-root { --gap: 14px; }
-    .facets { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--gap); }
-    .facet { background: var(--surface-2); border-radius: 14px; padding: 16px; position: relative; }
-    .facet h3 { font-size: 17px; margin: 0; }
-    .facet .sub { font-size: 12.5px; color: var(--text-2); margin: 2px 0 8px; }
-    .facet svg { width: 100%; height: auto; display: block; overflow: visible; }
-    .facet text { fill: var(--text-2); font-size: 12px; }
-    .facet .val { fill: var(--text); font-size: 12px; font-weight: 600; }
-    .facet .ref { stroke: var(--text-2); stroke-dasharray: 4 3; stroke-width: 1.2; }
-    .facet .base { stroke: var(--border); }
-    .legend2 { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-2); margin: 6px 0 14px; }
-    .legend2 i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-    .kpi { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; }
-    .kpi b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
-    .kpi span { font-size: 12.5px; color: var(--text-2); }
-    .scroll { overflow-x: auto; }
-    .pill { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--text-2); }
-  </style>
+  <link rel="stylesheet" href="css/style.css?v=2.1.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=2.1.0">
 </head>
 <body>
-<div class="wrap wide viz-root">
+<div class="wrap wide">
   <header class="top">
     <div class="brand">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d4ed8"/><path d="M7 21l5-5 4 3 8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Forecast AI Lab <span class="sub">Results</span>
+      Forecast AI Lab <span class="sub">Live results</span>
     </div>
-    <a href="index.html" class="small" style="color:var(--accent);margin-left:auto;font-weight:600">Open the study</a>
+    <div class="dash-status" id="status"><span class="dot"></span><span id="statusText">Not connected</span></div>
   </header>
 
-  <div class="card">
-    <h2>Load data</h2>
-    <p class="muted small">Add any mix of CSV files: the Google Sheet export, files participants downloaded, and AI-only runs from
-      <code>ai_runs/run_ai.py</code>. Rows with the same participant and task are counted once.</p>
+  <!-- connect -->
+  <div class="card hidden" id="connect">
+    <h2>Connect to your responses</h2>
+    <p class="muted">Enter the access key for the Google Sheet collector. This browser will remember it.</p>
     <div class="row">
-      <input type="file" id="files" accept=".csv,text/csv" multiple style="max-width:340px">
-      <button class="secondary" id="loadLocal">Add responses saved on this device</button>
-      <span class="spacer"></span>
-      <label class="check" style="margin:0"><input type="checkbox" id="excludeDemo" checked> Exclude demo responses</label>
+      <input type="text" id="keyInput" placeholder="Access key" style="max-width:320px" autocomplete="off">
+      <button class="primary" id="keyGo">Load results</button>
     </div>
-    <div class="row" style="margin-top:10px">
-      <label class="check" style="margin:0"><input type="checkbox" id="excludeOM"> Exclude participants who studied OM / forecasting</label>
-    </div>
-    <p class="small" id="loadStatus" style="margin-top:10px"></p>
+    <div class="err" id="keyErr"></div>
+  </div>
+
+  <!-- filters -->
+  <div class="filters hidden" id="filters">
+    <label class="check"><input type="checkbox" id="excludeDemo" checked> Hide demo answers</label>
+    <label class="check"><input type="checkbox" id="excludeOM"> Hide people who studied OM / forecasting</label>
+    <span class="spacer"></span>
+    <button class="secondary small-btn" id="refresh">Refresh now</button>
+    <label class="secondary small-btn file-btn">Add AI-only runs (CSV)<input type="file" id="files" accept=".csv,text/csv" multiple hidden></label>
+  </div>
+
+  <div id="empty" class="card hidden">
+    <h2>No responses yet</h2>
+    <p class="muted">As soon as someone finishes the study, their answers appear here. This page refreshes itself every minute.</p>
   </div>
 
   <div id="results" class="hidden">
-    <div class="card">
-      <h2>Sample</h2>
-      <div class="kpis" id="kpis"></div>
-    </div>
+    <!-- headline KPIs -->
+    <section class="kpi-grid" id="kpis"></section>
 
-    <div class="card">
-      <h2>Bias by group</h2>
-      <p class="muted small">Dashed line = the unbiased value. For “Human + AI (after advice)”, tasks where the AI advice was
-        deliberately wrong are left out here and analysed separately under Automation bias.</p>
-      <div class="legend2" id="legend"></div>
-      <div class="facets" id="facets"></div>
-    </div>
-
-    <div class="card">
-      <h2>Summary table</h2>
-      <div class="scroll" id="summaryTable"></div>
-      <h3 style="margin-top:18px">How much did AI help?</h3>
-      <p class="muted small">Bias reduction = (|human-only bias| − |group bias|) ÷ |human-only bias|. p-values: Welch t-test against Human only.</p>
-      <div class="scroll" id="reductionTable"></div>
-    </div>
-
-    <div class="card">
-      <h2>Automation bias: do people follow wrong AI advice?</h2>
-      <p class="muted small">Weight of advice (WOA) = (final − first answer) ÷ (AI − first answer). 0 = ignored the AI, 1 = copied it.
-        Cases where the first answer already equalled the AI are left out. Mean uses values clipped to 0–1.</p>
-      <div class="scroll" id="woaTable"></div>
-    </div>
-
-    <div class="card">
-      <h2>Average forecast by task</h2>
-      <div class="scroll" id="taskTable"></div>
-    </div>
-
-    <div class="card">
-      <h2>Export</h2>
-      <p class="muted small">One row per answer with the computed measures added (error %, noise-chasing index, range coverage, WOA), ready for Excel, R or Python.</p>
-      <div class="row">
-        <button id="exportRows">Download analysis-ready CSV</button>
-        <button class="secondary" id="exportSummary">Download summary table CSV</button>
+    <!-- AI help -->
+    <section class="card">
+      <div class="sec-head">
+        <h2>Did AI advice reduce each bias?</h2>
+        <p class="muted small">Size of each bias for people forecasting alone vs. the same kind of task after accurate AI advice. Shorter bar = less bias.</p>
       </div>
-    </div>
-  </div>
+      <div class="legend2" id="legendMain"></div>
+      <div class="facets" id="facets"></div>
+    </section>
 
-  <div class="card">
-    <h2>Responses saved on this device</h2>
-    <p class="muted small">When the study runs on this browser, each finished participant is also stored here.</p>
-    <div class="row">
-      <span id="localCount" class="pill"></span>
-      <button class="secondary" id="dlLocal">Download them (CSV)</button>
-      <button class="secondary" id="clearLocal">Delete them from this device</button>
+    <div class="two-col">
+      <section class="card">
+        <h2>Bias reduction from AI advice</h2>
+        <p class="muted small">(│human-only bias│ − │after-advice bias│) ÷ │human-only bias│. p = Welch t-test vs. human only.</p>
+        <div id="reduction"></div>
+      </section>
+      <section class="card">
+        <h2>Automation bias</h2>
+        <p class="muted small">How far people moved toward the AI (0 = ignored it, 1 = copied it), when the advice was right vs. deliberately 25% wrong.</p>
+        <div id="woa"></div>
+      </section>
     </div>
+
+    <section class="card">
+      <h2>Forecasts by product</h2>
+      <p class="muted small">Average final forecast vs. the true expected demand.</p>
+      <div class="scroll" id="taskTable"></div>
+    </section>
+
+    <div class="two-col">
+      <section class="card">
+        <h2>Who took part</h2>
+        <div id="sample"></div>
+      </section>
+      <section class="card">
+        <h2>Responses over time</h2>
+        <div id="timeline"></div>
+        <div id="timing" style="margin-top:14px"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>All measures</h2>
+      <div class="scroll" id="summaryTable"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="secondary" id="exportRows">Download analysis-ready CSV</button>
+        <button class="secondary" id="exportSummary">Download summary CSV</button>
+      </div>
+    </section>
   </div>
 </div>
-<script src="js/data.js?v=2.0.2"></script>
-<script src="js/csv.js?v=2.0.2"></script>
-<script src="js/stats.js?v=2.0.2"></script>
-<script src="js/metrics.js?v=2.0.2"></script>
-<script src="js/analysis.js?v=2.0.2"></script>
+<script src="js/config.js?v=2.1.0"></script>
+<script src="js/data.js?v=2.1.0"></script>
+<script src="js/csv.js?v=2.1.0"></script>
+<script src="js/stats.js?v=2.1.0"></script>
+<script src="js/metrics.js?v=2.1.0"></script>
+<script src="js/analysis.js?v=2.1.0"></script>
 </body>
 </html>

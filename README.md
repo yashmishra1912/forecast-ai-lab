@@ -6,7 +6,7 @@ Participants act as a store manager, round by round, with each product in its ow
 Everything is randomised and the true demand process is known, so every forecast can be scored exactly.
 
 - **Run the study:** https://yashmishra1912.github.io/forecast-ai-lab/
-- **Results dashboard:** https://yashmishra1912.github.io/forecast-ai-lab/analysis.html
+- **Results dashboard (live):** https://yashmishra1912.github.io/forecast-ai-lab/analysis.html: loads every response straight from the Google Sheet and refreshes every minute. The first visit asks for the read key (`READ_KEY` in the Apps Script, never stored in this repo); open the link with `#key=YOUR_KEY` once and that browser remembers it.
 
 **How the AI's forecasts work, scenario by scenario:** [docs/How_the_AI_forecasts_demand.pdf](docs/How_the_AI_forecasts_demand.pdf)
 
@@ -95,7 +95,7 @@ To set up a different sheet:
 3. Copy the web-app URL (it ends in `/exec`) into `js/config.js` as `SHEET_URL: "https://script.google.com/…/exec"`. Commit the change.
 4. Do one demo-free test run and check that four rows appear in the **responses** tab.
 
-To analyse: **File → Download → CSV** from the sheet, then load it into the dashboard.
+The dashboard reads the sheet directly, so there is nothing to download. AI-only run CSVs can be added with **Add AI-only runs (CSV)** on the dashboard.
 
 ---
 

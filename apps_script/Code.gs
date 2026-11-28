@@ -12,6 +12,11 @@
  */
 var SHEET_ID = "";
 
+/* Read access for the results dashboard. Set a long random key here (keep it
+ * out of the public GitHub repo) and type the same key into the dashboard.
+ * Leave empty to switch reading off. */
+var READ_KEY = "";
+
 function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -33,6 +38,20 @@ function doPost(e) {
   }
 }
 
-function doGet() {
-  return ContentService.createTextOutput("Forecast AI Lab collector is running.");
+function doGet(e) {
+  var key = e && e.parameter && e.parameter.key;
+  if (!READ_KEY || key !== READ_KEY) {
+    return ContentService.createTextOutput("Forecast AI Lab collector is running.");
+  }
+  var ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName("responses");
+  var values = sh && sh.getLastRow() > 0 ? sh.getDataRange().getValues() : [[]];
+  var header = values[0];
+  var rows = values.slice(1).filter(function (r) { return r.join("") !== ""; }).map(function (r) {
+    var o = {};
+    header.forEach(function (c, i) { o[c] = r[i] instanceof Date ? r[i].toISOString() : r[i]; });
+    return o;
+  });
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, columns: header, rows: rows }))
+    .setMimeType(ContentService.MimeType.JSON);
 }
