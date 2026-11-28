@@ -8,6 +8,8 @@ Everything is randomised and the true demand process is known, so every forecast
 - **Run the study:** https://yashmishra1912.github.io/forecast-ai-lab/
 - **Results dashboard:** https://yashmishra1912.github.io/forecast-ai-lab/analysis.html
 
+**How the AI's forecasts work, scenario by scenario:** [docs/How_the_AI_forecasts_demand.pdf](docs/How_the_AI_forecasts_demand.pdf)
+
 Inspired by Allouah, Besbes, Figueroa, Kanoria & Kumar, *What Is Your AI Agent Buying?* (ACES, arXiv 2508.02630).
 
 ---
@@ -84,8 +86,9 @@ The study asks about this, and the dashboard has a tick box to leave those parti
 
 ### Collecting responses
 
-Every finished session is saved in that browser, and the participant can download a CSV.
-To collect everything automatically in one Google Sheet:
+**Already set up:** responses go to the Google Sheet *Forecast AI Lab - Responses* (tab **responses**) in the project owner's Google Drive. Every finished session is also saved in that browser, and the participant can download a CSV.
+
+To set up a different sheet:
 
 1. Create a Google Sheet → **Extensions → Apps Script**. Replace the code with `apps_script/Code.gs` and save.
 2. **Deploy → New deployment →** type **Web app**. Set *Execute as*: **Me** and *Who has access*: **Anyone**. Deploy and allow access.
