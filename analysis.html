@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forecast AI Lab — Results</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .viz-root { --gap: 14px; }
+    .facets { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--gap); }
+    .facet { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; position: relative; }
+    .facet h3 { font-size: 15px; margin: 0; }
+    .facet .sub { font-size: 12.5px; color: var(--text-2); margin: 2px 0 8px; }
+    .facet svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .facet text { fill: var(--text-2); font-size: 12px; }
+    .facet .val { fill: var(--text); font-size: 12px; font-weight: 600; }
+    .facet .ref { stroke: var(--text-2); stroke-dasharray: 4 3; stroke-width: 1.2; }
+    .facet .base { stroke: var(--border); }
+    .legend2 { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-2); margin: 6px 0 14px; }
+    .legend2 i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .kpi { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; }
+    .kpi b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+    .kpi span { font-size: 12.5px; color: var(--text-2); }
+    .scroll { overflow-x: auto; }
+    .pill { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--text-2); }
+  </style>
+</head>
+<body>
+<div class="wrap wide viz-root">
+  <header class="top">
+    <div class="brand"><b>Forecast AI Lab</b> · Results dashboard</div>
+    <a href="index.html" class="small" style="color:var(--accent)">Open the study →</a>
+  </header>
+
+  <div class="card">
+    <h2>Load data</h2>
+    <p class="muted small">Add any mix of CSV files: the Google Sheet export, files participants downloaded, and AI-only runs from
+      <code>ai_runs/run_ai.py</code>. Rows with the same participant and task are counted once.</p>
+    <div class="row">
+      <input type="file" id="files" accept=".csv,text/csv" multiple style="max-width:340px">
+      <button class="secondary" id="loadLocal">Add responses saved on this device</button>
+      <span class="spacer"></span>
+      <label class="check" style="margin:0"><input type="checkbox" id="excludeDemo" checked> Exclude demo responses</label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="check" style="margin:0"><input type="checkbox" id="excludeOM"> Exclude participants who studied OM / forecasting</label>
+    </div>
+    <p class="small" id="loadStatus" style="margin-top:10px"></p>
+  </div>
+
+  <div id="results" class="hidden">
+    <div class="card">
+      <h2>Sample</h2>
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <div class="card">
+      <h2>Bias by group</h2>
+      <p class="muted small">Dashed line = the unbiased value. For “Human + AI (after advice)”, tasks where the AI advice was
+        deliberately wrong are left out here and analysed separately under Automation bias.</p>
+      <div class="legend2" id="legend"></div>
+      <div class="facets" id="facets"></div>
+    </div>
+
+    <div class="card">
+      <h2>Summary table</h2>
+      <div class="scroll" id="summaryTable"></div>
+      <h3 style="margin-top:18px">How much did AI help?</h3>
+      <p class="muted small">Bias reduction = (|human-only bias| − |group bias|) ÷ |human-only bias|. p-values: Welch t-test against Human only.</p>
+      <div class="scroll" id="reductionTable"></div>
+    </div>
+
+    <div class="card">
+      <h2>Automation bias: do people follow wrong AI advice?</h2>
+      <p class="muted small">Weight of advice (WOA) = (final − first answer) ÷ (AI − first answer). 0 = ignored the AI, 1 = copied it.
+        Cases where the first answer already equalled the AI are left out. Mean uses values clipped to 0–1.</p>
+      <div class="scroll" id="woaTable"></div>
+    </div>
+
+    <div class="card">
+      <h2>Average forecast by task</h2>
+      <div class="scroll" id="taskTable"></div>
+    </div>
+
+    <div class="card">
+      <h2>Export</h2>
+      <p class="muted small">One row per answer with the computed measures added (error %, noise-chasing index, range coverage, WOA), ready for Excel, R or Python.</p>
+      <div class="row">
+        <button id="exportRows">Download analysis-ready CSV</button>
+        <button class="secondary" id="exportSummary">Download summary table CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Responses saved on this device</h2>
+    <p class="muted small">When the study runs on this browser, each finished participant is also stored here.</p>
+    <div class="row">
+      <span id="localCount" class="pill"></span>
+      <button class="secondary" id="dlLocal">Download them (CSV)</button>
+      <button class="secondary" id="clearLocal">Delete them from this device</button>
+    </div>
+  </div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/metrics.js"></script>
+<script src="js/analysis.js"></script>
+</body>
+</html>

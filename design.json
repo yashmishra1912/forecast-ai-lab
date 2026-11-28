@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "weeks": 20,
+  "tasks": [
+    {
+      "id": "stable",
+      "type": "stable",
+      "bias": "Noise chasing (over-reacting to the latest week)",
+      "product": "cups of masala chai",
+      "place": "a college canteen",
+      "unit": "cups",
+      "mu": 200,
+      "sd": 25,
+      "shock_sd": 2.4
+    },
+    {
+      "id": "trend",
+      "type": "trend",
+      "bias": "Under-reacting to a real trend",
+      "product": "packs of a new protein bar",
+      "place": "an online store",
+      "unit": "packs",
+      "start": 60,
+      "slope": 4,
+      "sd": 8
+    },
+    {
+      "id": "promo",
+      "type": "promo",
+      "bias": "Promotion optimism",
+      "product": "packets of instant noodles",
+      "place": "a neighbourhood kirana store",
+      "unit": "packets",
+      "mu": 150,
+      "sd": 15,
+      "lift": 1.25,
+      "promo_weeks": [4, 9, 14]
+    },
+    {
+      "id": "anchor",
+      "type": "anchor",
+      "bias": "Anchoring on an irrelevant number",
+      "product": "LED bulbs",
+      "place": "an electrical shop",
+      "unit": "bulbs",
+      "mu": 120,
+      "sd": 15,
+      "anchor_low": 60,
+      "anchor_high": 240
+    }
+  ],
+  "conditions": {
+    "mode_weights": { "human": 0.5, "human_ai": 0.5 },
+    "anchor": ["low", "high"],
+    "shock": ["up", "down"]
+  },
+  "ai_advice": {
+    "wrong_tasks_per_participant": 1,
+    "wrong_size_fraction_of_mean": 0.25,
+    "message": "Based on the full sales history and the information provided, my forecast for next week is {f} {unit} (90% range: {lo} to {hi})."
+  }
+}
