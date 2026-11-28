@@ -335,15 +335,21 @@
       box.textContent = "Saved on this device. No online sheet is set up, so download your answers and send them to the project team if asked.";
       return;
     }
-    fetch(CFG.SHEET_URL, {
-      method: "POST", mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ columns: FALCSV.COLUMNS, rows: state.rows })
-    }).then(() => {
-      box.className = "status ok"; box.textContent = "Your answers are saved. You can close this page.";
-    }).catch(() => {
-      box.className = "status bad";
-      box.textContent = "Your answers couldn't be uploaded. Check your internet connection, then download your answers and send the file to the project team.";
-    });
+    const body = JSON.stringify({ columns: FALCSV.COLUMNS, rows: state.rows });
+    // sendBeacon hands the data to the browser, which delivers it even if the
+    // page is closed straight away; Google can take a while to write the rows.
+    let queued = false;
+    try { queued = !!(navigator.sendBeacon && navigator.sendBeacon(CFG.SHEET_URL, new Blob([body], { type: "text/plain;charset=utf-8" }))); }
+    catch (e) { queued = false; }
+    if (queued) {
+      box.className = "status ok"; box.textContent = "Your answers have been sent. You can close this page.";
+      return;
+    }
+    fetch(CFG.SHEET_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body })
+      .then(() => { box.className = "status ok"; box.textContent = "Your answers have been sent. You can close this page."; })
+      .catch(() => {
+        box.className = "status bad";
+        box.textContent = "Your answers couldn't be sent. Check your internet connection, then download your answers and send the file to the project team.";
+      });
   }
 })();
