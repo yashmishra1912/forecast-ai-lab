@@ -32,14 +32,13 @@
   async function load() {
     const key = getKey();
     if (!CFG.SHEET_URL) { status("err", "No sheet configured"); return; }
-    if (!key) { $("#connect").classList.remove("hidden"); return; }
     try {
-      const r = await fetch(CFG.SHEET_URL + "?key=" + encodeURIComponent(key) + "&t=" + Date.now());
+      const r = await fetch(CFG.SHEET_URL + "?read=1" + (key ? "&key=" + encodeURIComponent(key) : "") + "&t=" + Date.now());
       let j = null; try { j = JSON.parse(await r.text()); } catch (e) { j = null; }
       if (!j || !j.ok) {
         $("#connect").classList.remove("hidden");
-        $("#keyErr").textContent = "That key wasn't accepted. Check it and try again.";
-        status("err", "Key not accepted");
+        if (key) $("#keyErr").textContent = "That key wasn't accepted. Check it and try again.";
+        status("err", key ? "Key not accepted" : "Access key needed");
         return;
       }
       $("#connect").classList.add("hidden");

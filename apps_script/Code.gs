@@ -12,9 +12,9 @@
  */
 var SHEET_ID = "";
 
-/* Read access for the results dashboard. Set a long random key here (keep it
- * out of the public GitHub repo) and type the same key into the dashboard.
- * Leave empty to switch reading off. */
+/* Read access for the results dashboard.
+ * Empty = anyone can read the (anonymous) responses, so the dashboard is public.
+ * Set a long random key here to make it private; the dashboard then asks for it. */
 var READ_KEY = "";
 
 function doPost(e) {
@@ -40,7 +40,7 @@ function doPost(e) {
 
 function doGet(e) {
   var key = e && e.parameter && e.parameter.key;
-  if (!READ_KEY || key !== READ_KEY) {
+  if (READ_KEY && key !== READ_KEY) {
     return ContentService.createTextOutput("Forecast AI Lab collector is running.");
   }
   var ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();

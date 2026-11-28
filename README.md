@@ -6,7 +6,7 @@ Participants act as a store manager, round by round, with each product in its ow
 Everything is randomised and the true demand process is known, so every forecast can be scored exactly.
 
 - **Run the study:** https://yashmishra1912.github.io/forecast-ai-lab/
-- **Results dashboard (live):** https://yashmishra1912.github.io/forecast-ai-lab/analysis.html: loads every response straight from the Google Sheet and refreshes every minute. The first visit asks for the read key (`READ_KEY` in the Apps Script, never stored in this repo); open the link with `#key=YOUR_KEY` once and that browser remembers it.
+- **Results dashboard (live):** https://yashmishra1912.github.io/forecast-ai-lab/analysis.html: public; loads every response straight from the Google Sheet and refreshes every minute. To make it private, set `READ_KEY` in the Apps Script; the dashboard then asks for that key.
 
 **Full project report (PDF):** [docs/Forecast_AI_Lab_Project_Report.pdf](docs/Forecast_AI_Lab_Project_Report.pdf)
 
