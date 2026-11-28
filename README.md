@@ -5,8 +5,8 @@ An ACES-style sandbox for studying how **AI assistance changes behavioural biase
 Participants act as a store manager. For four products they see 20 weeks of sales and forecast week 21, giving a single number and a 90% range.
 Everything is randomised and the true demand process is known, so every forecast can be scored exactly.
 
-- **Run the study:** `https://yashmishra1912.github.io/forecast-ai-lab/`
-- **Results dashboard:** `https://yashmishra1912.github.io/forecast-ai-lab/analysis.html`
+- **Run the study:** https://yashmishra1912.github.io/forecast-ai-lab/
+- **Results dashboard:** https://yashmishra1912.github.io/forecast-ai-lab/analysis.html
 
 Inspired by Allouah, Besbes, Figueroa, Kanoria & Kumar, *What Is Your AI Agent Buying?* (ACES, arXiv 2508.02630).
 
