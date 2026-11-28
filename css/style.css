@@ -203,10 +203,10 @@ button:focus-visible, summary:focus-visible { outline: 3px solid color-mix(in sr
 .chart-box .next-q { fill: var(--p); font-family: var(--display); font-weight: 700; font-size: 26px; opacity: .55; }
 .chart-box .next-label { fill: var(--p); font-weight: 700; font-size: 13px; }
 .chart-box .hit { fill: transparent; cursor: crosshair; }
-.chart-box .mine-bar { stroke: var(--p); stroke-width: 6; stroke-linecap: round; opacity: .35; }
+.chart-box .mine-bar { stroke: var(--p); stroke-width: 6; stroke-linecap: round; opacity: .5; }
 .chart-box .mine-dot { fill: var(--p); stroke: var(--surface); stroke-width: 3; }
 .chart-box .mine-lbl { fill: var(--p); font-weight: 700; font-size: 13px; }
-.chart-box .ai-bar { stroke: var(--ai); stroke-width: 6; stroke-linecap: round; opacity: .35; }
+.chart-box .ai-bar { stroke: var(--ai); stroke-width: 6; stroke-linecap: round; opacity: .5; }
 .chart-box .ai-dot { fill: var(--ai); stroke: var(--surface); stroke-width: 3; }
 .chart-box .ai-lbl { fill: var(--ai); font-weight: 700; font-size: 13px; }
 .tooltip {

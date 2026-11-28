@@ -90,6 +90,7 @@
     function draw() {
       layer.innerHTML = "";
       const both = marks.mine && marks.ai;
+      const labels = [];
       [["mine", both ? -12 : 0], ["ai", both ? 12 : 0]].forEach(([k, dx]) => {
         const mk = marks[k]; if (!mk) return;
         const cx = x(n) + dx;
@@ -97,10 +98,15 @@
           el("line", { class: k + "-bar", x1: cx, x2: cx, y1: y(mk.lo), y2: y(mk.hi) }, layer);
         if (isFinite(mk.f)) {
           el("circle", { class: k + "-dot", cx: cx, cy: y(mk.f), r: 7 }, layer);
-          const t = el("text", { class: k + "-lbl", x: x(n) + slot / 2 + 2, y: y(mk.f) + (both ? (k === "mine" ? -6 : 14) : 4) }, layer);
-          t.textContent = (k === "ai" ? "AI " : "You ") + Math.round(mk.f);
+          labels.push({ k, y: y(mk.f) + 4, text: (k === "ai" ? "AI " : "You ") + Math.round(mk.f) });
         }
       });
+      // keep the two labels at least 18px apart
+      if (labels.length === 2 && Math.abs(labels[0].y - labels[1].y) < 18) {
+        const mid = (labels[0].y + labels[1].y) / 2, up = labels[0].y <= labels[1].y ? 0 : 1;
+        labels[up].y = mid - 9; labels[1 - up].y = mid + 9;
+      }
+      labels.forEach(l => { const t = el("text", { class: l.k + "-lbl", x: x(n) + slot / 2 + 2, y: l.y }, layer); t.textContent = l.text; });
       q.style.display = marks.mine || marks.ai ? "none" : "";
     }
     return {
