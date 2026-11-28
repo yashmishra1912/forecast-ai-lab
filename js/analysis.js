@@ -112,7 +112,7 @@
       tile("Forecast error", pair(eA, eB, "%"),
         isFinite(cut) ? `Alone → with AI: <b class="${cut >= 0 ? "good" : "bad"}">${cut >= 0 ? cut.toFixed(0) + "% smaller" : (-cut).toFixed(0) + "% bigger"}</b>` : "Average miss vs. true demand"),
       tile("Followed wrong AI advice", isFinite(wrong.share_half) ? `${fmt(wrong.share_half, 0)}<small>%</small>` : "–",
-        isFinite(wrong.share_half) ? `Moved at least halfway toward advice that was 25% off (${wrong.nw} cases)` : "Automation bias: needs AI-advice answers"),
+        isFinite(wrong.share_half) ? `Moved at least halfway toward advice that was 25% off (${wrong.nw} case${wrong.nw === 1 ? "" : "s"})` : "Automation bias: needs AI-advice answers"),
       tile("Over-confidence", pair(cA, cB, "%"), "How often the 90% range catches demand. Ideal 90%")
     ].join("");
   }
