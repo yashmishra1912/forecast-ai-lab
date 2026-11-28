@@ -3,28 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Forecast AI Lab — Live results</title>
+  <title>Forecast AI Lab — Results</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231d4ed8'/%3E%3Cpath d='M7 21l5-5 4 3 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2.1.0">
-  <link rel="stylesheet" href="css/dashboard.css?v=2.1.0">
+  <link rel="stylesheet" href="css/style.css?v=2.2.0">
+  <link rel="stylesheet" href="css/dashboard.css?v=2.2.0">
 </head>
 <body>
-<div class="wrap wide">
+<div class="wrap">
   <header class="top">
     <div class="brand">
       <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1d4ed8"/><path d="M7 21l5-5 4 3 8-9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Forecast AI Lab <span class="sub">Live results</span>
+      Forecast AI Lab <span class="sub">Results</span>
     </div>
     <div class="dash-status" id="status"><span class="dot"></span><span id="statusText">Not connected</span></div>
   </header>
 
-  <!-- connect -->
   <div class="card hidden" id="connect">
     <h2>Connect to your responses</h2>
-    <p class="muted">Enter the access key for the Google Sheet collector. This browser will remember it.</p>
+    <p class="muted">Enter the access key. This browser will remember it.</p>
     <div class="row">
       <input type="text" id="keyInput" placeholder="Access key" style="max-width:320px" autocomplete="off">
       <button class="primary" id="keyGo">Load results</button>
@@ -32,80 +31,34 @@
     <div class="err" id="keyErr"></div>
   </div>
 
-  <!-- filters -->
-  <div class="filters hidden" id="filters">
-    <label class="check"><input type="checkbox" id="excludeDemo" checked> Hide demo answers</label>
-    <label class="check"><input type="checkbox" id="excludeOM"> Hide people who studied OM / forecasting</label>
-    <span class="spacer"></span>
-    <button class="secondary small-btn" id="refresh">Refresh now</button>
-    <label class="secondary small-btn file-btn">Add AI-only runs (CSV)<input type="file" id="files" accept=".csv,text/csv" multiple hidden></label>
-  </div>
-
   <div id="empty" class="card hidden">
     <h2>No responses yet</h2>
-    <p class="muted">As soon as someone finishes the study, their answers appear here. This page refreshes itself every minute.</p>
+    <p class="muted">Answers appear here as soon as someone finishes the study. The page refreshes every minute.</p>
   </div>
 
   <div id="results" class="hidden">
-    <!-- headline KPIs -->
     <section class="kpi-grid" id="kpis"></section>
 
-    <!-- AI help -->
     <section class="card">
-      <div class="sec-head">
-        <h2>Did AI advice reduce each bias?</h2>
-        <p class="muted small">Size of each bias for people forecasting alone vs. the same kind of task after accurate AI advice. Shorter bar = less bias.</p>
-      </div>
-      <div class="legend2" id="legendMain"></div>
-      <div class="facets" id="facets"></div>
+      <h2>Does AI advice reduce bias?</h2>
+      <p class="muted small">Size of each bias when forecasting alone vs. after accurate AI advice. Shorter bar = less bias.</p>
+      <div class="legend2" id="legend"></div>
+      <div id="biases"></div>
     </section>
 
-    <div class="two-col">
-      <section class="card">
-        <h2>Bias reduction from AI advice</h2>
-        <p class="muted small">(│human-only bias│ − │after-advice bias│) ÷ │human-only bias│. p = Welch t-test vs. human only.</p>
-        <div id="reduction"></div>
-      </section>
-      <section class="card">
-        <h2>Automation bias</h2>
-        <p class="muted small">How far people moved toward the AI (0 = ignored it, 1 = copied it), when the advice was right vs. deliberately 25% wrong.</p>
-        <div id="woa"></div>
-      </section>
-    </div>
-
-    <section class="card">
-      <h2>Forecasts by product</h2>
-      <p class="muted small">Average final forecast vs. the true expected demand.</p>
-      <div class="scroll" id="taskTable"></div>
-    </section>
-
-    <div class="two-col">
-      <section class="card">
-        <h2>Who took part</h2>
-        <div id="sample"></div>
-      </section>
-      <section class="card">
-        <h2>Responses over time</h2>
-        <div id="timeline"></div>
-        <div id="timing" style="margin-top:14px"></div>
-      </section>
-    </div>
-
-    <section class="card">
-      <h2>All measures</h2>
-      <div class="scroll" id="summaryTable"></div>
-      <div class="row" style="margin-top:16px">
-        <button class="secondary" id="exportRows">Download analysis-ready CSV</button>
-        <button class="secondary" id="exportSummary">Download summary CSV</button>
-      </div>
-    </section>
+    <footer class="dash-foot">
+      <label class="check"><input type="checkbox" id="excludeOM"> Leave out people who studied OM / forecasting</label>
+      <span class="spacer"></span>
+      <label class="link-btn">Add AI-only results<input type="file" id="files" accept=".csv,text/csv" multiple hidden></label>
+      <button class="link-btn" id="exportRows">Download data</button>
+    </footer>
   </div>
 </div>
-<script src="js/config.js?v=2.1.0"></script>
-<script src="js/data.js?v=2.1.0"></script>
-<script src="js/csv.js?v=2.1.0"></script>
-<script src="js/stats.js?v=2.1.0"></script>
-<script src="js/metrics.js?v=2.1.0"></script>
-<script src="js/analysis.js?v=2.1.0"></script>
+<script src="js/config.js?v=2.2.0"></script>
+<script src="js/data.js?v=2.2.0"></script>
+<script src="js/csv.js?v=2.2.0"></script>
+<script src="js/stats.js?v=2.2.0"></script>
+<script src="js/metrics.js?v=2.2.0"></script>
+<script src="js/analysis.js?v=2.2.0"></script>
 </body>
 </html>
