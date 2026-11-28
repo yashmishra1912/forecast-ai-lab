@@ -29,7 +29,7 @@
       `<i class="${i < current ? "done" : i === current ? "now" : ""}" style="--c:${t.color}"></i>`).join("");
   }
 
-  fetch("design.json", { cache: "no-store" })
+  fetch("design.json?v=" + Date.now(), { cache: "no-store" })
     .then(r => r.json())
     .then(d => { state.design = d; welcome(); })
     .catch(() => h('<div class="card"><h2>The study could not load</h2><p class="muted">Refresh the page. If you opened the file from your computer, open it from the website link instead.</p></div>'));
