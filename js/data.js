@@ -158,6 +158,8 @@
       const t = buildTask(specs[id], design.weeks, (seed + 7919 * (i + 1) + hashSeed(id)) >>> 0, cond);
       t.task_order = i + 1;
       t.bias = specs[id].bias;
+      t.color = specs[id].color || "#1d4ed8";
+      t.short_name = specs[id].short_name || specs[id].product;
       if (cond.mode === "human_ai") Object.assign(t, aiAdvice(t, cond.wrongDirs[id], design));
       return t;
     });

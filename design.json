@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "weeks": 20,
+  "version": "2.0.0",
+  "weeks": 10,
   "tasks": [
     {
       "id": "stable",
@@ -11,7 +11,9 @@
       "unit": "cups",
       "mu": 200,
       "sd": 25,
-      "shock_sd": 2.4
+      "shock_sd": 2.4,
+      "color": "#c2410c",
+      "short_name": "Masala chai"
     },
     {
       "id": "trend",
@@ -21,8 +23,10 @@
       "place": "an online store",
       "unit": "packs",
       "start": 60,
-      "slope": 4,
-      "sd": 8
+      "slope": 6,
+      "sd": 8,
+      "color": "#0f766e",
+      "short_name": "Protein bars"
     },
     {
       "id": "promo",
@@ -32,9 +36,15 @@
       "place": "a neighbourhood kirana store",
       "unit": "packets",
       "mu": 150,
-      "sd": 15,
+      "sd": 12,
       "lift": 1.25,
-      "promo_weeks": [4, 9, 14]
+      "promo_weeks": [
+        3,
+        6,
+        9
+      ],
+      "color": "#e11d48",
+      "short_name": "Instant noodles"
     },
     {
       "id": "anchor",
@@ -46,13 +56,24 @@
       "mu": 120,
       "sd": 15,
       "anchor_low": 60,
-      "anchor_high": 240
+      "anchor_high": 240,
+      "color": "#4f46e5",
+      "short_name": "LED bulbs"
     }
   ],
   "conditions": {
-    "mode_weights": { "human": 0.5, "human_ai": 0.5 },
-    "anchor": ["low", "high"],
-    "shock": ["up", "down"]
+    "mode_weights": {
+      "human": 0.5,
+      "human_ai": 0.5
+    },
+    "anchor": [
+      "low",
+      "high"
+    ],
+    "shock": [
+      "up",
+      "down"
+    ]
   },
   "ai_advice": {
     "wrong_tasks_per_participant": 1,

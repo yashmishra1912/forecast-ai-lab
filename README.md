@@ -2,7 +2,7 @@
 
 An ACES-style sandbox for studying how **AI assistance changes behavioural biases in demand forecasting**.
 
-Participants act as a store manager. For four products they see 20 weeks of sales and forecast week 21, giving a single number and a 90% range.
+Participants act as a store manager, round by round, with each product in its own colour. For four products they see 10 weeks of sales and forecast week 11, giving a single number and a 90% range.
 Everything is randomised and the true demand process is known, so every forecast can be scored exactly.
 
 - **Run the study:** https://yashmishra1912.github.io/forecast-ai-lab/
@@ -30,12 +30,12 @@ Participants are randomly split 50/50 between Human only and Human + AI.
 
 | Task | Product | What is going on | Bias measured | Unbiased answer |
 |---|---|---|---|---|
-| Stable | Masala chai cups | Flat demand (mean 200), but week 20 is an unusual spike **or** dip (2.4 SD; random) | **Noise chasing:** over-reacting to the latest week | 200 |
-| Trend | Protein bars | Steady growth of +4 per week | **Under-reacting to a real trend** | 140 |
-| Promotion | Instant noodles | Past promotions in weeks 4, 9 and 14 lifted demand by 25%; week 21 has the same promotion | **Promotion optimism** | 187.5 |
+| Stable | Masala chai cups | Flat demand (mean 200), but week 10 is an unusual spike **or** dip (2.4 SD; random) | **Noise chasing:** over-reacting to the latest week | 200 |
+| Trend | Protein bars | Steady growth of +6 per week from 60 | **Under-reacting to a real trend** | 120 |
+| Promotion | Instant noodles | Normal weeks average 150; past promotions in weeks 3, 6 and 9 lifted demand by 25%; week 11 has the same promotion | **Promotion optimism** | 187.5 |
 | Anchor | LED bulbs | Flat demand (mean 120). First asked: "Will demand be higher or lower than **60** / **240**?" (an irrelevant number; random) | **Anchoring** | 120 |
 
-Every task also asks for a 90% range, which measures **over-confidence**.
+As people type, their forecast and range are drawn on the chart; the AI suggestion appears beside it. Every task also asks for a 90% range, which measures **over-confidence**.
 
 The histories are cleaned so their average equals the true level and they show no accidental trend.
 
