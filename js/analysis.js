@@ -55,6 +55,7 @@
     $("#keyErr").textContent = ""; load();
   });
   $("#excludeOM").addEventListener("change", render);
+  $("#includeImplausible").addEventListener("change", render);
   $("#files").addEventListener("change", e => {
     const files = Array.from(e.target.files);
     Promise.all(files.map(f => f.text())).then(texts => { texts.forEach((t, i) => { fileRows[files[i].name] = C.parseCSV(t); }); render(); });
@@ -70,7 +71,31 @@
       const k = [r.participant_id, r.task_id, r.mode, r.provider, r.model, r.effort].join("|");
       if (!seen[k]) { seen[k] = 1; out.push(r); }
     });
-    return $("#excludeOM").checked ? out.filter(r => r.background_om !== "yes") : out;
+    let rows = out;
+    // Rule: leave out anyone with a final forecast below 50% or above 200% of the true demand
+    const bad = new Set(rows.filter(r => r.mode !== "ai_only" && !implausibleOk(r)).map(r => r.participant_id));
+    excludedCount = bad.size;
+    if (!$("#includeImplausible").checked) rows = rows.filter(r => !bad.has(r.participant_id));
+    return $("#excludeOM").checked ? rows.filter(r => r.background_om !== "yes") : rows;
+  }
+  let excludedCount = 0;
+  function implausibleOk(r) {
+    const f = Number(r.final_forecast), mu = Number(r.true_mean);
+    return isFinite(f) && isFinite(mu) && f >= 0.5 * mu && f <= 2 * mu;
+  }
+  // Like-for-like forecast error: average |error %| per product, then average across products,
+  // so both groups are weighted equally across the four products.
+  function balancedError(rows, group) {
+    const by = {};
+    rows.forEach(r => {
+      const inGroup = group === "alone" ? r.mode === "human" : (r.mode === "human_ai" && Number(r.ai_correct) !== 0);
+      if (!inGroup) return;
+      const f = Number(r.final_forecast), mu = Number(r.true_mean);
+      if (!isFinite(f)) return;
+      (by[r.task_id] = by[r.task_id] || []).push(Math.abs(f - mu) / mu * 100);
+    });
+    const per = Object.values(by).map(a => a.reduce((x, y) => x + y, 0) / a.length);
+    return per.length ? per.reduce((x, y) => x + y, 0) / per.length : NaN;
   }
 
   // ---------- render ----------
@@ -90,6 +115,9 @@
     ].concat(bots.map(b => ({ g: b, name: b.label, color: "var(--g-bot)" })));
 
     headline(rows, alone, withAI, R.woa);
+    const nA = alone ? alone.n : 0, nB = withAI ? withAI.n : 0;
+    $("#caveat").textContent = Math.min(nA, nB) < 30
+      ? `Small sample (${nA} alone, ${nB} with AI). Differences are indicative only; aim for 30+ per group.` : "";
     $("#legend").innerHTML = series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)} <span class="muted">(n=${s.g ? s.g.n : 0})</span></span>`).join("");
     biasRows(series, alone, withAI);
   }
@@ -100,18 +128,21 @@
   function headline(rows, alone, withAI, woa) {
     const people = m => new Set(rows.filter(r => r.mode === m).map(r => r.participant_id)).size;
     const nA = people("human"), nB = people("human_ai");
-    const eA = alone ? alone.v.mae : NaN, eB = withAI ? withAI.v.mae : NaN;
+    const eA = balancedError(rows, "alone"), eB = balancedError(rows, "ai");
     const cut = isFinite(eA) && isFinite(eB) && eA > 0 ? (eA - eB) / eA * 100 : NaN;
     const cA = alone ? alone.v.coverage : NaN, cB = withAI ? withAI.v.coverage : NaN;
-    const pair = (a, b, unit) => `${fmt(a, 0)}<small>${isFinite(a) ? unit : ""}</small><span class="arrow">→</span>${fmt(b, 0)}<small>${isFinite(b) ? unit : ""}</small>`;
+    const pair = (a, b, unit, d = 0) => `${fmt(a, d)}<small>${isFinite(a) ? unit : ""}</small><span class="arrow">→</span>${fmt(b, d)}<small>${isFinite(b) ? unit : ""}</small>`;
+    const ai = rows.filter(r => r.mode === "human_ai");
+    const changed = ai.filter(r => Number(r.final_forecast) !== Number(r.initial_forecast)).length;
     const wrong = woa.wrong;
+    const excl = $("#includeImplausible").checked ? "" : (excludedCount ? `<br>${excludedCount} left out for implausible answers` : "");
 
     $("#kpis").innerHTML = [
-      tile("Participants", `${nA + nB}`, `${nA} alone · ${nB} with AI advice`),
-      tile("Forecast error", pair(eA, eB, "%"),
-        isFinite(cut) ? `Alone → with AI: <b class="${cut >= 0 ? "good" : "bad"}">${cut >= 0 ? cut.toFixed(0) + "% smaller" : (-cut).toFixed(0) + "% bigger"}</b>` : "Average miss vs. true demand"),
-      tile("Followed wrong AI advice", isFinite(wrong.share_half) ? `${fmt(wrong.share_half, 0)}<small>%</small>` : "–",
-        isFinite(wrong.share_half) ? `Moved at least halfway toward advice that was 25% off (${wrong.nw} case${wrong.nw === 1 ? "" : "s"})` : "Automation bias: needs AI-advice answers"),
+      tile("Participants", `${nA + nB}`, `${nA} alone · ${nB} with AI advice${excl}`),
+      tile("Forecast error", pair(eA, eB, "%", 1),
+        isFinite(cut) ? `Alone → with AI: <b class="${cut >= 0 ? "good" : "bad"}">${cut >= 0 ? cut.toFixed(0) + "% smaller" : (-cut).toFixed(0) + "% bigger"}</b><br>Same four products, equally weighted` : "Average miss vs. true demand"),
+      tile("Changed answer after AI advice", ai.length ? `${fmt(changed / ai.length * 100, 0)}<small>%</small>` : "–",
+        ai.length ? `${changed} of ${ai.length} answers${isFinite(wrong.share_half) ? `<br>Followed the deliberately wrong advice: <b>${fmt(wrong.share_half, 0)}%</b>` : ""}` : "Needs AI-advice answers"),
       tile("Over-confidence", pair(cA, cB, "%"), "How often the 90% range catches demand. Ideal 90%")
     ].join("");
   }

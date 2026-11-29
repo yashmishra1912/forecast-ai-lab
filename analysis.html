@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2.2.1">
-  <link rel="stylesheet" href="css/dashboard.css?v=2.2.1">
+  <link rel="stylesheet" href="css/style.css?v=2.3.1">
+  <link rel="stylesheet" href="css/dashboard.css?v=2.3.1">
 </head>
 <body>
 <div class="wrap">
@@ -44,21 +44,23 @@
       <p class="muted small">Size of each bias when forecasting alone vs. after accurate AI advice. Shorter bar = less bias.</p>
       <div class="legend2" id="legend"></div>
       <div id="biases"></div>
+      <p class="muted small" id="caveat" style="margin:10px 0 0"></p>
     </section>
 
     <footer class="dash-foot">
       <label class="check"><input type="checkbox" id="excludeOM"> Leave out people who studied OM / forecasting</label>
+      <label class="check" title="Implausible = any final forecast below 50% or above 200% of the true demand"><input type="checkbox" id="includeImplausible"> Include implausible answers</label>
       <span class="spacer"></span>
       <label class="link-btn">Add AI-only results<input type="file" id="files" accept=".csv,text/csv" multiple hidden></label>
       <button class="link-btn" id="exportRows">Download data</button>
     </footer>
   </div>
 </div>
-<script src="js/config.js?v=2.2.1"></script>
-<script src="js/data.js?v=2.2.1"></script>
-<script src="js/csv.js?v=2.2.1"></script>
-<script src="js/stats.js?v=2.2.1"></script>
-<script src="js/metrics.js?v=2.2.1"></script>
-<script src="js/analysis.js?v=2.2.1"></script>
+<script src="js/config.js?v=2.3.1"></script>
+<script src="js/data.js?v=2.3.1"></script>
+<script src="js/csv.js?v=2.3.1"></script>
+<script src="js/stats.js?v=2.3.1"></script>
+<script src="js/metrics.js?v=2.3.1"></script>
+<script src="js/analysis.js?v=2.3.1"></script>
 </body>
 </html>
