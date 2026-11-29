@@ -132,17 +132,26 @@
     const cut = isFinite(eA) && isFinite(eB) && eA > 0 ? (eA - eB) / eA * 100 : NaN;
     const cA = alone ? alone.v.coverage : NaN, cB = withAI ? withAI.v.coverage : NaN;
     const pair = (a, b, unit, d = 0) => `${fmt(a, d)}<small>${isFinite(a) ? unit : ""}</small><span class="arrow">→</span>${fmt(b, d)}<small>${isFinite(b) ? unit : ""}</small>`;
+    // Per person (not per answer): only people who were shown AI suggestions count; a person counts once
+    // if they changed at least one of their four answers after seeing the AI's suggestion.
     const ai = rows.filter(r => r.mode === "human_ai");
-    const changed = ai.filter(r => Number(r.final_forecast) !== Number(r.initial_forecast)).length;
-    const wrong = woa.wrong;
+    const aiPeople = [...new Set(ai.map(r => r.participant_id))];
+    const changers = new Set(ai.filter(r => Number(r.final_forecast) !== Number(r.initial_forecast)).map(r => r.participant_id));
+    // Deliberately wrong advice: one product per person. Count people whose first answer differed from the
+    // wrong suggestion, and how many of them moved at least halfway toward it.
+    const wrongRows = ai.filter(r => Number(r.ai_correct) === 0 && Number(r.ai_forecast) !== Number(r.initial_forecast));
+    const followed = wrongRows.filter(r => (Number(r.final_forecast) - Number(r.initial_forecast)) / (Number(r.ai_forecast) - Number(r.initial_forecast)) >= 0.5);
+    const wrongPeople = new Set(wrongRows.map(r => r.participant_id)).size;
+    const followedPeople = new Set(followed.map(r => r.participant_id)).size;
     const excl = $("#includeImplausible").checked ? "" : (excludedCount ? `<br>${excludedCount} left out for implausible answers` : "");
 
     $("#kpis").innerHTML = [
       tile("Participants", `${nA + nB}`, `${nA} alone · ${nB} with AI advice${excl}`),
       tile("Forecast error", pair(eA, eB, "%", 1),
         isFinite(cut) ? `Alone → with AI: <b class="${cut >= 0 ? "good" : "bad"}">${cut >= 0 ? cut.toFixed(0) + "% smaller" : (-cut).toFixed(0) + "% bigger"}</b><br>Same four products, equally weighted` : "Average miss vs. true demand"),
-      tile("Changed answer after AI advice", ai.length ? `${fmt(changed / ai.length * 100, 0)}<small>%</small>` : "–",
-        ai.length ? `${changed} of ${ai.length} answers${isFinite(wrong.share_half) ? `<br>Followed the deliberately wrong advice: <b>${fmt(wrong.share_half, 0)}%</b>` : ""}` : "Needs AI-advice answers"),
+      tile("Changed an answer after seeing AI", aiPeople.length ? `${fmt(changers.size / aiPeople.length * 100, 0)}<small>%</small>` : "–",
+        aiPeople.length ? `${changers.size} of ${aiPeople.length} people shown AI suggestions changed at least one answer` +
+          (wrongPeople ? `<br>Followed the deliberately wrong advice: <b>${followedPeople} of ${wrongPeople}</b> people` : "") : "Needs AI-advice answers"),
       tile("Over-confidence", pair(cA, cB, "%"), "How often the 90% range catches demand. Ideal 90%")
     ].join("");
   }
