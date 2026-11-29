@@ -194,7 +194,7 @@ def tasks_from_csv(path, design):
             spec = specs.get(r["task_id"], {})
             t = dict(task_id=r["task_id"], task_type=r["task_type"], product=r["product"],
                      place=spec.get("place", ""), unit=r["unit"], weeks=len(r["history"].split()),
-                     promo_weeks=[int(x) for x in r["promo_weeks"].split()] if r["promo_weeks"] else [],
+                     promo_weeks=[int(x) for x in re.findall(r"\d+", r["promo_weeks"])] if r["promo_weeks"] and "-" not in r["promo_weeks"] else ([3, 6, 9] if r["task_id"] == "promo" else []),
                      shock_direction=r["shock_direction"], anchor_condition=r["anchor_condition"],
                      anchor_value=int(float(r["anchor_value"])) if r["anchor_value"] else "",
                      history=[int(float(x)) for x in r["history"].split()],
@@ -385,7 +385,7 @@ def main():
             "effort": a.effort, "session_seed": seed,
             "task_order": t["task_order"], "task_id": t["task_id"], "task_type": t["task_type"], "bias": t["bias"],
             "product": t["product"], "unit": t["unit"], "history": " ".join(map(str, t["history"])),
-            "last_value": t["last_value"], "promo_weeks": " ".join(map(str, t["promo_weeks"])),
+            "last_value": t["last_value"], "promo_weeks": ", ".join(map(str, t["promo_weeks"])),
             "shock_direction": t["shock_direction"], "anchor_condition": t["anchor_condition"],
             "anchor_value": t["anchor_value"],
             "anchor_answer": ans["hl"] if t["task_type"] == "anchor" and t["anchor_condition"] in ("low", "high") else "",

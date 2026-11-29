@@ -272,7 +272,7 @@
       mode: c.mode, provider: "", model: "", effort: "", session_seed: state.seed,
       task_order: t.task_order, task_id: t.task_id, task_type: t.task_type, bias: t.bias,
       product: t.product, unit: t.unit, history: t.history.join(" "), last_value: t.last_value,
-      promo_weeks: (t.promo_weeks || []).join(" "), shock_direction: t.shock_direction,
+      promo_weeks: (t.promo_weeks || []).join(", "),  // comma-separated so Google Sheets keeps it as text, not a date shock_direction: t.shock_direction,
       anchor_condition: t.anchor_condition, anchor_value: t.anchor_value, anchor_answer: "",
       true_mean: t.true_mean, true_sd: t.true_sd, true_p05: +t.true_p05.toFixed(2), true_p95: +t.true_p95.toFixed(2),
       ai_forecast: t.ai_forecast ?? "", ai_low: t.ai_low ?? "", ai_high: t.ai_high ?? "",
