@@ -44,7 +44,7 @@
       $("#connect").classList.add("hidden");
       sheetRows = j.rows.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v == null ? "" : String(v)])));
       lastLoad = new Date();
-      status("live", "Live · " + lastLoad.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+      status("live", CFG.STUDY_CLOSED ? "Final results · collection closed 29 Nov 2026" : "Live · " + lastLoad.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
       render();
     } catch (e) { status("err", "Couldn't reach the sheet, retrying"); }
   }
@@ -61,7 +61,7 @@
     Promise.all(files.map(f => f.text())).then(texts => { texts.forEach((t, i) => { fileRows[files[i].name] = C.parseCSV(t); }); render(); });
   });
   load();
-  setInterval(load, 60000);
+  if (!CFG.STUDY_CLOSED) setInterval(load, 60000);
 
   // ---------- data ----------
   function rowsNow() {

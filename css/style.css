@@ -291,3 +291,5 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-size: .9em; }
 details.numbers { margin-top: 10px; }
 details.numbers summary { cursor: pointer; color: var(--p); font-size: 15px; font-weight: 650; }
+a.btn-link { display: inline-block; font-weight: 650; font-size: 16px; border-radius: 12px; padding: 12px 22px; background: var(--p); color: #fff; text-decoration: none; }
+a.btn-link:hover { box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--text) 60%, transparent); }

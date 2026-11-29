@@ -17,7 +17,14 @@ var SHEET_ID = "";
  * Set a long random key here to make it private; the dashboard then asks for it. */
 var READ_KEY = "";
 
+/* Set to false to stop saving new answers (the study was frozen on 29 Nov 2026). */
+var ACCEPTING_RESPONSES = false;
+
 function doPost(e) {
+  if (!ACCEPTING_RESPONSES) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, closed: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {

@@ -14,5 +14,9 @@ window.FAL_CONFIG = {
   ESTIMATED_MINUTES: 8,
 
   // Show participants their forecasts vs. the true expected demand at the end.
-  SHOW_FEEDBACK_AT_END: true
+  SHOW_FEEDBACK_AT_END: true,
+
+  // The study is closed: new answers are not collected. Demo links (?demo=1) still work.
+  STUDY_CLOSED: true,
+  CLOSED_LINE: "Data collection closed on 29 Nov 2026."
 };

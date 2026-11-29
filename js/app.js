@@ -31,8 +31,20 @@
 
   fetch("design.json?v=" + Date.now(), { cache: "no-store" })
     .then(r => r.json())
-    .then(d => { state.design = d; welcome(); })
+    .then(d => { state.design = d; (CFG.STUDY_CLOSED && !isDemo) ? closed() : welcome(); })
     .catch(() => h('<div class="card"><h2>The study could not load</h2><p class="muted">Refresh the page. If you opened the file from your computer, open it from the website link instead.</p></div>'));
+
+  // ---------- closed ----------
+  function closed() {
+    setProductColour("#1d4ed8");
+    h(`
+    <div class="card hero">
+      <div class="tag">${CFG.INSTITUTION_LINE || ""}</div>
+      <h1>This study is now closed</h1>
+      <p class="lede">Thank you to everyone who took part. ${CFG.CLOSED_LINE || ""} New answers are no longer being collected.</p>
+      <div class="row end" style="margin-top:18px"><a class="primary btn-link" href="analysis.html">See the results</a></div>
+    </div>`);
+  }
 
   // ---------- welcome ----------
   function welcome() {
@@ -331,6 +343,7 @@
   function upload() {
     const box = $("#upload");
     if (isDemo) { box.textContent = "Demo mode: saved on this device only, not uploaded."; return; }
+    if (CFG.STUDY_CLOSED) { box.textContent = "The study is closed, so these answers were not uploaded."; return; }
     if (!CFG.SHEET_URL) {
       box.textContent = "Saved on this device. No online sheet is set up, so download your answers and send them to the project team if asked.";
       return;
