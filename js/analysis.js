@@ -156,10 +156,16 @@
         return `<div class="bar"><div class="track">${isFinite(v) ? `<b style="width:${b.size(v) / max * 100}%;background:${s.color}"></b>` : ""}</div><span>${isFinite(v) ? b.show(v) : "–"}</span></div>`;
       }).join("");
       const a = alone && alone.v[b.key], w = withAI && withAI.v[b.key];
-      const red = isFinite(a) && isFinite(w) && b.size(a) > 0 ? (b.size(a) - b.size(w)) / b.size(a) * 100 : NaN;
-      const change = isFinite(red)
-        ? `<div class="change ${red >= 0 ? "good" : "bad"}">${red >= 0 ? "−" : "+"}${Math.abs(red).toFixed(0)}%<small>with AI advice</small></div>`
-        : `<div class="change na">–<small>needs both groups</small></div>`;
+      // Show the change as a plain difference in bias size (not a % change, which explodes when the
+      // "alone" bias is close to zero).
+      const diff = isFinite(a) && isFinite(w) ? b.size(w) - b.size(a) : NaN;
+      const unit = b.key === "noise_chasing" ? "" : " pts";
+      const dtxt = isFinite(diff) ? (b.key === "noise_chasing" ? Math.abs(diff).toFixed(2) : Math.abs(diff).toFixed(1)) + unit : "";
+      const change = !isFinite(diff)
+        ? `<div class="change na">–<small>needs both groups</small></div>`
+        : Math.abs(diff) < (b.key === "noise_chasing" ? 0.005 : 0.05)
+          ? `<div class="change">No change<small>bias with AI advice</small></div>`
+          : `<div class="change ${diff < 0 ? "good" : "bad"}">${dtxt} ${diff < 0 ? "less" : "more"}<small>bias with AI advice</small></div>`;
       return `<div class="bias-row"><div><h3>${b.name}</h3><div class="what">${b.what}</div></div><div class="bars">${bars}</div>${change}</div>`;
     }).join("");
   }
